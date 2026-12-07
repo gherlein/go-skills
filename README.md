@@ -27,6 +27,10 @@ Each skill is a folder with a `SKILL.md`. Copy a folder into your agent's skills
 
 Some skills refer to skills in the sibling repos by name; they work best installed together. Read a skill before installing it -- several assume a Makefile in every project and Debian/Ubuntu.
 
+## Credits
+
+Most of these skills are adapted from Alex Edwards' [An Overview of Go's Tooling: Version 2](https://www.alexedwards.net/blog/an-overview-of-go-tooling-v2). Its code samples are MIT licensed. See [NOTICE.md](NOTICE.md) for which skills come from which section, and for the upstream license.
+
 ## License
 
-MIT unless a skill's folder states otherwise. See [LICENSE](LICENSE).
+MIT unless a skill's folder states otherwise. See [LICENSE](LICENSE). Third-party portions keep their original licenses; see [NOTICE.md](NOTICE.md).
