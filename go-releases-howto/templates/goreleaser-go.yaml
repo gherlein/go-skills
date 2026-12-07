@@ -1,0 +1,89 @@
+# GoReleaser v2 configuration. Rehearse a release with `make snapshot` (builds
+# everything into dist/ and publishes nothing); publish with `make release`.
+# `goreleaser check` reports the brews deprecation below as a failure; that is
+# expected and accepted.
+#
+# Replace: <project> (archive and package prefix), <tool> (binary), <package>
+# (Debian package and Homebrew formula name), <repo>, TOOL_VERSION, the
+# descriptions. One build entry per binary; list every build id in archives,
+# nfpms and brews so one install gives all of them.
+version: 2
+
+project_name: <project>
+
+builds:
+  - id: <tool>
+    main: ./cmd/<tool>
+    binary: <tool>
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+
+archives:
+  - id: <project>
+    ids: [<tool>]
+    formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+
+# A release takes its version from the vX.Y.Z tag at HEAD. A snapshot would take
+# it from the nearest tag, so `make snapshot` passes version/VERSION in
+# TOOL_VERSION instead; a Debian version must start with a digit.
+snapshot:
+  version_template: "{{ .Env.TOOL_VERSION }}-SNAPSHOT-{{ .ShortCommit }}"
+
+# CGO is off, so the binaries are static and the packages declare no library
+# dependencies: they install on any Debian or Ubuntu of their architecture.
+nfpms:
+  - id: <package>
+    ids: [<tool>]
+    package_name: <package>
+    maintainer: "Greg Herlein <gherlein@herlein.com>"
+    homepage: "https://github.com/gherlein/<repo>"
+    # First line is the Debian short description; the rest is the long one.
+    description: |-
+      One-line summary of the tool
+      A longer paragraph saying what it does and for whom.
+    # license: "MIT"   # only when the repo has a LICENSE; ship it in contents too
+    section: utils
+    priority: optional
+    formats:
+      - deb
+    bindir: /usr/bin
+    # The checkout's modes vary (0664 under a group-writable umask); packaged
+    # docs are 0644.
+    contents:
+      - src: README.md
+        dst: /usr/share/doc/<package>/README.md
+        file_info:
+          mode: 0644
+
+changelog:
+  sort: asc
+
+# Publishes Formula/<package>.rb to the tap on every tag. brews is deprecated in
+# favour of homebrew_casks, but casks are macOS-only and these tools are used on
+# Linux, so the formula route is kept. Without HOMEBREW_TAP_TOKEN set, make
+# release passes the GitHub token.
+brews:
+  - name: <package>
+    ids: [<project>]
+    repository:
+      owner: gherlein
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    # The tap keeps formulae in Formula/, which Homebrew prefers over the root;
+    # without this, GoReleaser writes a root copy that a stale Formula/ copy hides.
+    directory: Formula
+    homepage: https://github.com/gherlein/<repo>
+    description: One-line summary of the tool
+    license: ""
+    test: |
+      system bin/"<tool>", "--version"
+    install: |
+      bin.install "<tool>"
