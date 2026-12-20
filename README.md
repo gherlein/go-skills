@@ -1,3 +1,5 @@
+> **Archived.** These skills now live in [`go/`](https://github.com/gherlein/skills/tree/main/go) in [gherlein/skills](https://github.com/gherlein/skills).
+
 # go-skills
 
 Go toolchain skills: building, testing, diagnostics, linting, dependencies, releases and USB.
